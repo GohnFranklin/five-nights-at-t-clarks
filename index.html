@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#090a0b">
+  <title>Five Night's At TClark's</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <section id="menuScreen" class="screen menu-screen">
+    <div class="menu-backdrop"></div><div class="vignette"></div><div class="scanlines"></div>
+    <div class="menu-copy">
+      <p class="eyebrow">NIGHT SECURITY EVALUATION</p>
+      <h1>FIVE NIGHT'S<br><span>AT TCLARK'S</span></h1>
+      <p class="menu-tag">Stay alert. Keep the power on.</p>
+      <nav class="menu-buttons" aria-label="Main menu">
+        <button id="newGameBtn" class="menu-button">NEW GAME</button>
+        <button id="continueBtn" class="menu-button">CONTINUE</button>
+        <button id="customNightBtn" class="menu-button" hidden>CUSTOM NIGHT</button>
+        <button id="settingsBtn" class="menu-button">SETTINGS</button>
+      </nav>
+      <div class="save-file-controls" aria-label="Portable save tools">
+        <button id="exportSaveBtn" class="menu-button secondary-button">EXPORT SAVE</button>
+        <button id="importSaveBtn" class="menu-button secondary-button">IMPORT SAVE</button>
+      </div>
+      <input id="importSaveInput" type="file" accept=".json,application/json" hidden>
+      <p id="saveStatus" class="save-status" aria-live="polite">Save progress to a portable file.</p>
+      <p id="continueHint" class="small-note"></p>
+      <p class="menu-foot">A five shift survival test</p>
+    </div>
+    <div class="menu-cast" aria-label="TClark, Tack, and Kelly">
+      <img class="menu-character tclark" src="assets/images/tclark.jpg" alt="TClark">
+      <img class="menu-character tack" src="assets/images/tack.jpg" alt="Tack">
+      <img class="menu-character kelly" src="assets/images/kelly.jpg" alt="Kelly">
+    </div>
+    <div id="menuGlitch" class="menu-glitch" aria-hidden="true"></div>
+    <p class="menu-version">v1.2.2</p>
+  </section>
+
+  <section id="introScreen" class="screen intro-screen" hidden>
+    <video id="introVideo" class="intro-video" muted playsinline preload="auto" poster="assets/images/amphnight.jpg" aria-label="First-person walk to the entrance">
+      <source src="assets/cutscene.mp4" type="video/mp4">
+    </video>
+    <div class="intro-fallback" aria-hidden="true"></div>
+    <div class="vignette"></div><div class="scanlines"></div>
+    <p id="introCaption" class="intro-caption">12:00 AM — APPROACHING THE ENTRANCE</p>
+    <div id="letterHold" class="letter-hold" role="status" aria-live="polite" hidden>
+      <div class="paper-note">
+        <p class="eyebrow">A NOTE LEFT AT THE DOOR</p>
+        <blockquote id="letter">Go ahead and let yourself in and start on your test. I had to attend to something quickly.</blockquote>
+      </div>
+      <div class="letter-hold-progress" aria-hidden="true"><i></i></div>
+    </div>
+  </section>
+
+  <section id="settingsScreen" class="screen settings-screen" hidden>
+    <div class="settings-panel">
+      <p class="eyebrow">LOCAL OPTIONS</p><h2>SETTINGS</h2>
+      <label class="slider-row"><span>MASTER VOLUME</span><input id="masterVolume" type="range" min="0" max="1" step=".01"><output id="masterValue"></output></label>
+      <label class="slider-row"><span>VOICE VOLUME</span><input id="voiceVolume" type="range" min="0" max="1" step=".01"><output id="voiceValue"></output></label>
+      <label class="slider-row"><span>SOUND EFFECTS</span><input id="sfxVolume" type="range" min="0" max="1" step=".01"><output id="sfxValue"></output></label>
+      <label class="slider-row"><span>AMBIENT VOLUME</span><input id="ambientVolume" type="range" min="0" max="1" step=".01"><output id="ambientValue"></output></label>
+      <label class="slider-row"><span>BRIGHTNESS</span><input id="brightness" type="range" min=".65" max="1.2" step=".01"><output id="brightnessValue"></output></label>
+      <label class="check-row"><input id="reduceFlashing" type="checkbox"><span>REDUCE JUMPSCARE FLASHING</span></label>
+      <button id="fullscreenBtn" class="menu-button secondary-button">DISPLAY: WINDOWED</button>
+      <button id="settingsBackBtn" class="menu-button">BACK</button>
+    </div>
+  </section>
+
+  <section id="customNightScreen" class="screen settings-screen" hidden>
+    <div class="settings-panel custom-night-panel">
+      <p class="eyebrow">UNLOCKED AFTER NIGHT 5</p><h2>CUSTOM NIGHT</h2>
+      <p class="custom-note">Set each character's activity from 0 (quiet) to 20 (near-instant and virtually impossible).</p>
+      <label class="slider-row"><span>TCLARK</span><input id="customTclark" type="range" min="0" max="20" step="1"><output id="customTclarkValue"></output></label>
+      <label class="slider-row"><span>TACK</span><input id="customTack" type="range" min="0" max="20" step="1"><output id="customTackValue"></output></label>
+      <label class="slider-row"><span>KELLY</span><input id="customKelly" type="range" min="0" max="20" step="1"><output id="customKellyValue"></output></label>
+      <label class="slider-row"><span>BONOMI</span><input id="customBonomi" type="range" min="0" max="20" step="1"><output id="customBonomiValue"></output></label>
+      <button id="startCustomNightBtn" class="menu-button">START CUSTOM NIGHT</button>
+      <button id="customNightBackBtn" class="menu-button secondary-button">BACK</button>
+    </div>
+  </section>
+
+  <section id="gameScreen" class="screen game-screen" hidden>
+    <div id="stage" class="stage">
+      <img id="officeBackground" class="office-background" src="assets/images/TClass.jpg" alt="TClark's office">
+      <div class="office-shade"></div><div id="officeFlicker" class="office-flicker"></div><div class="scanlines"></div>
+      <div id="leftDoorLight" class="door-light left-door-light" hidden aria-hidden="true"></div>
+      <div id="rightDoorLight" class="door-light right-door-light" hidden aria-hidden="true"></div>
+      <div id="leftDoorway" class="doorway left-doorway" hidden></div>
+      <div id="rightDoorway" class="doorway right-doorway" hidden></div>
+
+      <header class="hud">
+        <div class="night-block"><span id="nightLabel">NIGHT 1</span><span id="clockLabel">12:00 AM</span></div>
+        <div class="power-block">
+          <span>POWER</span><strong id="powerValue">100%</strong>
+          <div class="meter"><i id="powerBar"></i></div><small id="usageLabel">USAGE ▮</small>
+        </div>
+      </header>
+      <div class="system-status"><span id="cameraStatus">CAMERAS: DOWN</span><span id="dangerStatus">LISTEN FOR MOVEMENT</span></div>
+
+      <div id="cameraMonitor" class="camera-monitor" hidden>
+        <div id="cameraPicture" class="camera-picture">
+          <img id="cameraBackground" alt="">
+          <div id="cameraCharacters" class="camera-characters"></div>
+          <div id="cameraForeground" class="camera-foreground" aria-hidden="true"></div>
+          <div class="cam-caption"><span id="cameraLabel">CAM 01 — AMPHITHEATER</span><span>LIVE FEED</span></div>
+          <div id="staticOverlay" class="static-overlay"></div>
+        </div>
+        <div class="camera-map">
+          <p>BUILDING MAP</p>
+          <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 15 L15 36 M50 15 L47 36 M50 15 L82 36 M15 37 L47 37 M47 37 L82 37 M47 38 L31 62 M15 38 L15 47 L31 62 M82 38 L77 62 M31 63 L53 82 M77 63 L53 82 M53 84 L53 91"></path></svg>
+          <button class="map-node cam01" data-camera="CAM01">CAM 01<small>AMPHITHEATER</small></button>
+          <button class="map-node cam2a" data-camera="CAM2A">CAM 02A<small>TACK'S CLASS</small></button>
+          <button class="map-node cam2b" data-camera="CAM2B">CAM 02B<small>BIG GYM</small></button>
+          <button class="map-node cam03" data-camera="CAM03">CAM 03<small>SMALL GYM</small></button>
+          <button class="map-node cam04" data-camera="CAM04">CAM 04<small>LIBRARY</small></button>
+          <button class="map-node cam05" data-camera="CAM05">CAM 05<small>DINING</small></button>
+          <button class="map-node cam06" data-camera="CAM06">CAM 06<small>HALLWAY</small></button>
+          <span class="map-office">OFFICE<br>LEFT / RIGHT</span>
+        </div>
+      </div>
+
+      <button id="leftDoorBtn" class="physical-control left-red-control" type="button" aria-label="Close the left red door button" aria-pressed="false" aria-keyshortcuts="A"></button>
+      <button id="leftLightBtn" class="physical-control left-white-control" type="button" aria-label="Turn on the left white light button" aria-pressed="false" aria-keyshortcuts="Q"></button>
+      <button id="rightLightBtn" class="physical-control right-white-control" type="button" aria-label="Turn on the right white light button" aria-pressed="false" aria-keyshortcuts="E"></button>
+      <button id="rightDoorBtn" class="physical-control right-red-control" type="button" aria-label="Close the right red door button" aria-pressed="false" aria-keyshortcuts="D"></button>
+      <div class="camera-controls">
+        <button id="cameraBtn" class="camera-toggle" aria-pressed="false">OPEN CAMERAS <kbd>SPACE</kbd></button>
+        <span>CAMERA FEED DOES NOT PAUSE TIME</span>
+      </div>
+      <div id="officeAlert" class="office-alert" hidden></div>
+      <div id="powerOutOverlay" class="power-out-overlay" hidden><strong>POWER OUT</strong><span>Listen.</span></div>
+      <div id="jumpscareLayer" class="jumpscare-layer" hidden><img id="jumpscareImage" alt=""><div class="jumpscare-flash"></div></div>
+      <div id="blackoutOverlay" class="blackout-overlay" hidden aria-live="assertive"><span id="blackoutMessage"></span></div>
+    </div>
+  </section>
+
+  <section id="gameOverScreen" class="screen result-screen" hidden>
+    <div class="result-card"><p class="eyebrow">SHIFT INTERRUPTED</p><h2>GAME OVER</h2><p id="lossMessage">The office fell silent.</p><button id="retryBtn" class="menu-button">RETRY NIGHT</button><button id="lossMenuBtn" class="menu-button secondary-button">MAIN MENU</button></div>
+  </section>
+  <section id="victoryScreen" class="screen result-screen" hidden>
+    <div class="result-card"><p class="eyebrow">6:00 AM</p><h2 id="victoryHeading">SHIFT COMPLETE</h2><p id="victoryMessage">The doors unlock.</p><button id="nextNightBtn" class="menu-button">CONTINUE</button><button id="victoryMenuBtn" class="menu-button secondary-button">MAIN MENU</button></div>
+  </section>
+  <section id="finalScreen" class="screen result-screen" hidden>
+    <div class="result-card"><p class="eyebrow">END OF EVALUATION</p><h2>YOU SURVIVED<br>FIVE NIGHTS</h2><p>You finished your test. You survived the nights.</p><button id="turnInTestBtn" class="menu-button">Turn in your test to TClark personally for extra credit.</button><button id="returnTestBtn" class="menu-button secondary-button">Put your test in the bin and return to the main menu.</button></div>
+  </section>
+  <section id="endingVideoScreen" class="screen ending-video-screen" hidden>
+    <video id="endingVideo" playsinline preload="auto" controlsList="nodownload"><source src="assets/denouement.mp4" type="video/mp4"></video>
+    <p class="ending-caption">END OF THE TEST</p>
+    <button id="startEndingBtn" class="menu-button ending-skip">PLAY ENDING</button>
+  </section>
+  <section id="extraCreditScreen" class="screen result-screen" hidden>
+    <div class="result-card"><p class="eyebrow">EXTRA CREDIT</p><h2>TEST DELIVERED</h2><p>TClark has received your test. The next part of the story is ready for a future chapter.</p><button id="extraCreditMenuBtn" class="menu-button">MAIN MENU</button></div>
+  </section>
+  <section id="secretEndingScreen" class="screen ending-video-screen" hidden>
+    <video id="secretEndingVideo" playsinline preload="auto" controlsList="nodownload">
+      <source src="assets/secretending.mp4" type="video/mp4">
+    </video>
+    <p class="ending-caption">A PERSONAL DELIVERY</p>
+    <p id="secretEndingStatus" class="ending-status" hidden></p>
+    <button id="secretEndingPlayBtn" class="menu-button ending-skip">PLAY SECRET ENDING</button>
+    <button id="secretEndingCreditsBtn" class="menu-button ending-skip ending-skip-left">SKIP TO CREDITS</button>
+  </section>
+  <section id="creditsScreen" class="screen credits-screen" hidden>
+    <div class="credits-viewport">
+      <div class="credits-roll">
+        <p class="eyebrow">END CREDITS</p>
+        <h2>FIVE NIGHT'S<br>AT TCLARK'S</h2>
+        <dl class="credits-list">
+          <div><dt>A GAME BY</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>PROGRAMMING</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>GAME DESIGN</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>STORY</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>ART &amp; PHOTOGRAPHY</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>AUDIO &amp; VOICE</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>VIDEO EDITING</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>PLAYTESTING</dt><dd>ANONYMOUS</dd></div>
+          <div><dt>SPECIAL THANKS</dt><dd>ANONYMOUS</dd></div>
+        </dl>
+        <p class="credits-thanks">THANK YOU FOR PLAYING</p>
+        <p class="credits-note">EVERY CREDIT WITHHELD BY REQUEST</p>
+      </div>
+    </div>
+    <button id="creditsMenuBtn" class="menu-button credits-menu">MAIN MENU</button>
+  </section>
+  <aside id="debugPanel" class="debug-panel" hidden>
+    <strong>DEVELOPER MONITOR — F2</strong><button id="debugClose" type="button" aria-label="Close debug panel">CLOSE</button><pre id="debugReadout"></pre>
+    <details open><summary>CHARACTER SYSTEMS</summary><div class="debug-buttons">
+      <button data-debug-move="tclark">STEP TCLARK</button><button data-debug-move="tack">STEP TACK</button><button data-debug-move="kelly">STEP KELLY</button><button data-debug-move="bonomi">STEP BONOMI</button>
+      <button data-debug-door="tclark">TCLARK TO DOOR</button><button data-debug-door="tack">TACK TO DOOR</button><button data-debug-door="kelly">KELLY TO DOOR</button><button data-debug-door="bonomi">BONOMI TO DOOR</button>
+      <button data-debug-scare="tclark">ATTACK TCLARK</button><button data-debug-scare="tack">ATTACK TACK</button><button data-debug-scare="kelly">ATTACK KELLY</button><button data-debug-scare="bonomi">ATTACK BONOMI</button>
+      <button data-debug-retreat="tclark">RETREAT TCLARK</button><button data-debug-retreat="tack">RETREAT TACK</button><button data-debug-retreat="kelly">RETREAT KELLY</button><button data-debug-retreat="bonomi">RETREAT BONOMI</button>
+      <button data-debug-reset="tclark">RESET TCLARK</button><button data-debug-reset="tack">RESET TACK</button><button data-debug-reset="kelly">RESET KELLY</button><button data-debug-reset="bonomi">RESET BONOMI</button>
+      <button data-debug-bonomi="advance">ADVANCE EMERGENCE</button><button data-debug-bonomi="sprint">START BONOMI SPRINT</button>
+      <button data-debug-time="15">TIME +15 SEC</button><button data-debug-time="60">TIME +1 MIN</button>
+    </div></details>
+    <details><summary>BLACKOUT TESTS</summary><div class="debug-buttons">
+      <button id="debugBlackoutStart">START 60 SEC BLACKOUT</button><button id="debugBlackoutEnd">END BLACKOUT</button>
+      <button id="debugBlackoutMessage">TEST RED MESSAGE</button><button id="debugBlackoutAmplify">TEST AUDIO AMPLIFICATION</button>
+    </div></details>
+    <details><summary>CUSTOM NIGHT TEST — DEBUG ONLY</summary>
+      <div class="debug-levels">
+        <label>TCLARK <input data-debug-level="tclark" type="range" min="0" max="20" value="6"><output>6</output></label>
+        <label>TACK <input data-debug-level="tack" type="range" min="0" max="20" value="6"><output>6</output></label>
+        <label>KELLY <input data-debug-level="kelly" type="range" min="0" max="20" value="6"><output>6</output></label>
+        <label>BONOMI <input data-debug-level="bonomi" type="range" min="0" max="20" value="6"><output>6</output></label>
+      </div><div class="debug-buttons"><button id="debugCustomStart">START CUSTOM TEST</button><button id="debugCustomReset">RESET CUSTOM TEST</button><button id="debugCustomReturn">RETURN TO DEBUG MENU</button></div>
+    </details>
+    <details><summary>AUDIO TESTS</summary>
+      <div class="audio-test"><select id="audioTestSelect" aria-label="Select a supplied recording"></select><button id="audioTestPlay">PLAY RECORDING</button><button id="audioTestStop">STOP TEST AUDIO</button></div>
+      <div class="debug-buttons"><button data-audio-test="white">WHITE NOISE</button><button data-audio-test="static">CAMERA STATIC</button><button data-audio-test="footstep">FOOTSTEP</button><button data-audio-test="jumpscare">JUMPSCARE SCREAM</button></div>
+    </details>
+    <p id="runtimeError" hidden></p>
+  </aside>
+</div>
+<script src="portable.js"></script>
+</body>
+</html>
